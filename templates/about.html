@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About - EV Battery Cooling System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="/">⚡ EV Cooling Intelligence</a>
+        <div class="navbar-nav ms-auto">
+            <a class="nav-link" href="/">Home</a>
+            <a class="nav-link" href="/analysis">Analysis & Monitor</a>
+            <a class="nav-link active" href="/about">About</a>
+        </div>
+    </div>
+</nav>
+
+<div class="container my-5">
+    <div class="card shadow-sm border-0 p-4">
+        <h2 class="fw-bold mb-3">Project Architecture & Logic</h2>
+        <p class="text-muted">
+            The EV Battery Charge Cooling System integrates embedded IoT sensor loops with predictive Machine Learning models to mitigate thermal runaway risks during charge and load cycles.
+        </p>
+        
+        <hr class="my-4">
+
+        <h5 class="fw-bold text-dark">Data Flow:</h5>
+        <ul>
+            <li><strong>Input:</strong> Real-time telemetries are pulled from <code>50-get.php</code> (Temperature, Voltage, Current).</li>
+            <li><strong>State of Charge (SoC):</strong> Calculated dynamically with voltage range mapping and current load compensation.</li>
+            <li><strong>Predictive Classification:</strong> Scaled feature inputs are evaluated by a <code>RandomForestClassifier</code> returning <em>NORMAL</em>, <em>WARNING</em>, or <em>CRITICAL</em> states.</li>
+            <li><strong>Active Feedback:</strong> Pump, Fan, and Load commands are pushed dynamically to <code>51-update.php</code>.</li>
+        </ul>
+
+        <h5 class="fw-bold text-dark mt-4">Cooling & Safety Rules:</h5>
+        <ul>
+            <li><strong>Temperature ≥ 40°C:</strong> Pump and Fan engage to active cooling mode.</li>
+            <li><strong>Voltage ≥ 56V or Current ≥ 28A:</strong> Hardware Load flag triggers HIGH safety state.</li>
+        </ul>
+    </div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analysis & Predictions - EV Cooling System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --primary-glow: #00e5ff;
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --border-color: #334155;
+            --neon-blue: #38bdf8;
+            --neon-green: #4ade80;
+            --neon-red: #f87171;
+            --neon-orange: #fb923c;
+            --neon-purple: #c084fc;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: #f8fafc;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        /* Navbar */
+        .navbar-custom {
+            background-color: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border-color);
+        }
+        .navbar-brand {
+            color: var(--primary-glow) !important;
+            text-shadow: 0 0 10px rgba(0, 229, 255, 0.4);
+            letter-spacing: 1px;
+        }
+        .nav-link {
+            color: #cbd5e1 !important;
+            transition: color 0.3s ease;
+        }
+        .nav-link:hover, .nav-link.active {
+            color: var(--primary-glow) !important;
+        }
+
+        /* Panels & Metric Cards */
+        .panel-bg {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+        }
+        .metric-card {
+            background-color: rgba(30, 41, 59, 0.7);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            transition: all 0.3s ease;
+        }
+        .metric-card:hover {
+            border-color: var(--primary-glow);
+            box-shadow: 0 5px 15px rgba(0, 229, 255, 0.1);
+            transform: translateY(-3px);
+        }
+        .metric-val { 
+            font-size: 1.6rem; 
+            font-weight: 800; 
+            text-shadow: 0 0 10px rgba(255,255,255,0.1);
+        }
+        .text-muted-custom { color: #94a3b8 !important; }
+
+        /* Neon Color Utilities */
+        .text-neon-blue { color: var(--neon-blue) !important; }
+        .text-neon-green { color: var(--neon-green) !important; }
+        .text-neon-red { color: var(--neon-red) !important; }
+        .text-neon-orange { color: var(--neon-orange) !important; }
+        .text-neon-cyan { color: var(--primary-glow) !important; }
+        .text-neon-purple { color: var(--neon-purple) !important; }
+
+        /* Toggle Buttons */
+        .btn-outline-neon {
+            color: var(--primary-glow);
+            border-color: var(--primary-glow);
+            background: transparent;
+            transition: all 0.3s ease;
+        }
+        .btn-outline-neon:hover {
+            background: var(--primary-glow);
+            color: #000;
+            box-shadow: 0 0 10px rgba(0, 229, 255, 0.4);
+        }
+        .active-neon {
+            background: var(--primary-glow) !important;
+            color: #000 !important;
+            box-shadow: 0 0 15px rgba(0, 229, 255, 0.6) !important;
+            font-weight: bold;
+        }
+        .btn-outline-grey {
+            color: #cbd5e1;
+            border-color: #64748b;
+        }
+        .btn-outline-grey:hover {
+            background: #64748b;
+            color: #fff;
+        }
+
+        /* Table */
+        .table-responsive { max-height: 480px; overflow-y: auto; }
+        .table-dark-custom {
+            --bs-table-bg: transparent;
+            --bs-table-color: #e2e8f0;
+            --bs-table-border-color: var(--border-color);
+            --bs-table-striped-bg: rgba(255,255,255,0.02);
+            --bs-table-hover-bg: rgba(0, 229, 255, 0.05);
+            font-size: 0.88rem;
+        }
+        .table-dark-custom thead th {
+            background-color: #0f172a;
+            color: var(--primary-glow);
+            border-bottom: 2px solid var(--border-color);
+        }
+    </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-custom sticky-top">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="/">⚡ EV Cooling Intelligence</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link" href="/">Home</a>
+                <a class="nav-link active" href="/analysis">Analysis & Monitor</a>
+                <a class="nav-link" href="/about">About</a>
+            </div>
+        </div>
+    </div>
+</nav>
+
+    <!-- Controls Section -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 panel-bg p-3 rounded shadow-sm">
+        <div>
+            <h4 class="mb-0 fw-bold">Live Telemetry & AI Forecasting</h4>
+            <small class="text-muted-custom" id="statusIndicator">Status: <strong class="text-danger">Idle (Stopped)</strong></small>
+        </div>
+        <div class="d-flex gap-2 mt-2 mt-sm-0">
+            <button id="btnStartStop" class="btn btn-success px-4 fw-bold" onclick="toggleCollection()">Start Collection</button>
+            <button class="btn btn-danger px-4 fw-bold" onclick="deleteAllData()">Delete All Data</button>
+        </div>
+    </div>
+
+
+    <div class="container my-4">
+    <!-- Dynamic Notification Banners -->
+    <div id="notificationContainer" class="mb-3"></div>
+
+    <!-- Live Sensor Cards -->
+    <div class="row g-3 text-center mb-4">
+        <div class="col-6 col-lg-3">
+            <div class="card metric-card h-100">
+                <div class="card-body p-3">
+                    <small class="text-muted-custom text-uppercase fw-semibold">Battery Temp</small>
+                    <div id="liveBattTemp" class="metric-val text-neon-blue mt-1">-- °C</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="card metric-card h-100">
+                <div class="card-body p-3">
+                    <small class="text-muted-custom text-uppercase fw-semibold">Room Temp</small>
+                    <div id="liveRoomTemp" class="metric-val text-neon-purple mt-1">-- °C</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="card metric-card h-100">
+                <div class="card-body p-3">
+                    <small class="text-muted-custom text-uppercase fw-semibold">Gas (MQ2)</small>
+                    <div id="liveMQ2" class="metric-val text-neon-orange mt-1">--</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="card metric-card h-100">
+                <div class="card-body p-3">
+                    <small class="text-muted-custom text-uppercase fw-semibold">Humidity</small>
+                    <div id="liveHumid" class="metric-val text-neon-cyan mt-1">-- %</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6 col-lg-3">
+            <div class="card metric-card h-100">
+                <div class="card-body p-3">
+                    <small class="text-muted-custom text-uppercase fw-semibold">Voltage</small>
+                    <div id="liveVolt" class="metric-val text-neon-green mt-1">-- V</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="card metric-card h-100">
+                <div class="card-body p-3">
+                    <small class="text-muted-custom text-uppercase fw-semibold">Current</small>
+                    <div id="liveCurr" class="metric-val text-neon-orange mt-1">-- A</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="card metric-card h-100">
+                <div class="card-body p-3">
+                    <small class="text-muted-custom text-uppercase fw-semibold">SoC</small>
+                    <div id="liveSoc" class="metric-val text-neon-cyan mt-1">-- %</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Safety Status with Dynamic Reason -->
+        <div class="col-6 col-lg-3">
+            <div class="card metric-card h-100">
+                <div class="card-body p-3">
+                    <small class="text-muted-custom text-uppercase fw-semibold">Safety Status</small>
+                    <div id="liveSafety" class="metric-val text-secondary mt-1">--</div>
+                    <div id="liveSafetyReason" class="small mt-1 text-muted-custom fw-semibold" style="font-size: 0.76rem; min-height: 20px;">--</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-lg-6">
+            <div class="card metric-card border-top border-4 border-danger h-100">
+                <div class="card-body p-3">
+                    <small class="text-muted-custom text-uppercase fw-semibold">LSTM Predicted Battery Temp</small>
+                    <div id="livePredTemp" class="metric-val text-neon-red mt-1">--</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-lg-6">
+            <div class="card metric-card h-100">
+                <div class="card-body p-3">
+                    <small class="text-muted-custom text-uppercase fw-semibold">Hardware State</small>
+                    <div id="liveControls" class="fw-bold fs-5 mt-2">--</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Manual Overrides -->
+    <div class="card panel-bg mb-4">
+        <div class="card-header bg-transparent border-bottom border-secondary fw-bold py-3 text-neon-cyan">
+            <i class="bi bi-sliders"></i> Manual Hardware Controls
+        </div>
+        <div class="card-body p-3">
+            <div class="row align-items-center">
+                <div class="col-md-6 mb-3 mb-md-0 d-flex align-items-center">
+                    <strong class="me-3 text-muted-custom" style="min-width: 60px;">Light:</strong>
+                    <div class="btn-group" role="group">
+                        <button type="button" id="lightToggleBtn" class="btn btn-outline-neon px-4" onclick="toggleDevice('light')">Turn ON</button>
+                        <button type="button" class="btn btn-outline-grey px-4" onclick="setControl('light', 'AUTO')">AUTO</button>
+                    </div>
+                </div>
+                <div class="col-md-6 d-flex align-items-center">
+                    <strong class="me-3 text-muted-custom" style="min-width: 60px;">Motor:</strong>
+                    <div class="btn-group" role="group">
+                        <button type="button" id="motorToggleBtn" class="btn btn-outline-neon px-4" onclick="toggleDevice('motor')">Turn ON</button>
+                        <button type="button" class="btn btn-outline-grey px-4" onclick="setControl('motor', 'AUTO')">AUTO</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Data Logging Table -->
+    <div class="card panel-bg">
+        <div class="card-header bg-transparent border-bottom border-secondary fw-bold py-3 text-neon-cyan">
+            Real-Time Log & Prediction Records
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-dark-custom table-striped table-hover mb-0 text-center align-middle m-0">
+                    <thead class="sticky-top shadow-sm">
+                        <tr>
+                            <th>S.No</th>
+                            <th>Time</th>
+                            <th>Batt Temp</th>
+                            <th>Pred Temp</th>
+                            <th>Room Temp</th>
+                            <th>Voltage</th>
+                            <th>Current</th>
+                            <th>MQ2 / Hum</th>
+                            <th>Safety & Reason</th>
+                            <th>H/W Load</th>
+                        </tr>
+                    </thead>
+                    <tbody id="dataTableBody">
+                        <tr>
+                            <td colspan="10" class="text-muted-custom py-5">No data logged yet. Click <strong class="text-neon-green">Start Collection</strong> to begin.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let intervalId = null;
+    let isRunning = false;
+    
+    let deviceStates = {
+        light: 'OFF',
+        motor: 'OFF'
+    };
+
+    function toggleDevice(device) {
+        const nextState = deviceStates[device] === 'ON' ? 'OFF' : 'ON';
+        setControl(device, nextState);
+    }
+
+    function updateToggleUI(device, state) {
+        deviceStates[device] = state;
+        const btn = document.getElementById(`${device}ToggleBtn`);
+        
+        if (state === 'ON') {
+            btn.innerText = 'Turn OFF';
+            btn.classList.add('active-neon');
+        } else {
+            btn.innerText = 'Turn ON';
+            btn.classList.remove('active-neon');
+        }
+    }
+
+    function setControl(device, state) {
+        fetch('/api/set_control', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ [device]: state })
+        }).then(res => res.json())
+          .then(data => {
+              if (state === 'ON' || state === 'OFF') {
+                  updateToggleUI(device, state);
+              }
+          });
+    }
+
+    function toggleCollection() {
+        const btn = document.getElementById("btnStartStop");
+        const status = document.getElementById("statusIndicator");
+
+        if (!isRunning) {
+            isRunning = true;
+            btn.className = "btn btn-warning px-4 fw-bold";
+            btn.innerText = "Stop Collection";
+            status.innerHTML = "Status: <strong class='text-success'>Running (Live Telemetry Active)</strong>";
+            
+            fetchTick();
+            intervalId = setInterval(fetchTick, 3000);
+        } else {
+            isRunning = false;
+            btn.className = "btn btn-success px-4 fw-bold";
+            btn.innerText = "Start Collection";
+            status.innerHTML = "Status: <strong class='text-danger'>Stopped</strong>";
+            clearInterval(intervalId);
+            intervalId = null;
+        }
+    }
+
+    function fetchTick() {
+        fetch('/api/fetch_and_update')
+            .then(res => res.json())
+            .then(res => {
+                if (res.status === 'success') {
+                    const row = res.data;
+
+                    if (row.light) updateToggleUI('light', row.light);
+                    if (row.motor) updateToggleUI('motor', row.motor);
+
+                    // Notifications Display
+                    let alertsHTML = "";
+                    if (row.temp_alert && row.temp_alert.trim() !== "") {
+                        alertsHTML += `
+                            <div class="alert border-0 shadow-sm d-flex align-items-center mb-2" style="background-color: rgba(56, 189, 248, 0.15); color: #38bdf8; border-left: 4px solid #38bdf8 !important;">
+                                <i class="bi bi-snow fs-4 me-2"></i>
+                                <div><strong>Cooling Alert:</strong> ${row.temp_alert}</div>
+                            </div>`;
+                    }
+                    if (row.load_alert && row.load_alert.trim() !== "") {
+                        alertsHTML += `
+                            <div class="alert border-0 shadow-sm d-flex align-items-center mb-2" style="background-color: rgba(248, 113, 113, 0.15); color: #f87171; border-left: 4px solid #f87171 !important;">
+                                <i class="bi bi-exclamation-triangle-fill fs-4 me-2"></i>
+                                <div><strong>High Load Alert:</strong> ${row.load_alert}</div>
+                            </div>`;
+                    }
+                    document.getElementById("notificationContainer").innerHTML = alertsHTML;
+
+                    // Sensor Value Updates
+                    document.getElementById("liveBattTemp").innerText = row.batterytemperature + " °C";
+                    document.getElementById("liveRoomTemp").innerText = row.roomtemperature + " °C";
+                    document.getElementById("liveMQ2").innerText = row.mq2;
+                    document.getElementById("liveHumid").innerText = row.humidity + " %";
+                    document.getElementById("liveVolt").innerText = row.voltage + " V";
+                    document.getElementById("liveCurr").innerText = row.current + " A";
+                    document.getElementById("liveSoc").innerText = row.soc + " %";
+                    
+                    const predEl = document.getElementById("livePredTemp");
+                    if (typeof row.predicted_temperature === 'number') {
+                        predEl.innerText = row.predicted_temperature + " °C";
+                    } else {
+                        predEl.innerText = row.predicted_temperature;
+                    }
+                    
+                    // Safety Status & Detailed Reason
+                    const safetyEl = document.getElementById("liveSafety");
+                    const safetyReasonEl = document.getElementById("liveSafetyReason");
+                    safetyEl.innerText = row.safety_status;
+                    safetyReasonEl.innerText = row.safety_reason || "";
+
+                    if (row.safety_status === 'CRITICAL') {
+                        safetyEl.className = "metric-val mt-1 text-danger";
+                        safetyReasonEl.className = "small mt-1 text-danger fw-semibold";
+                    } else if (row.safety_status === 'WARNING') {
+                        safetyEl.className = "metric-val mt-1 text-warning";
+                        safetyReasonEl.className = "small mt-1 text-warning fw-semibold";
+                    } else {
+                        safetyEl.className = "metric-val mt-1 text-success";
+                        safetyReasonEl.className = "small mt-1 text-success";
+                    }
+
+                    document.getElementById("liveControls").innerHTML = `
+                        <span class="badge ${row.light === 'ON' ? 'bg-success' : 'bg-secondary'} px-2 py-1 fs-6 me-1">L: ${row.light}</span>
+                        <span class="badge ${row.motor === 'ON' ? 'bg-success' : 'bg-secondary'} px-2 py-1 fs-6 me-1">M: ${row.motor}</span>
+                        <span class="badge ${row.load === 'HIGH' ? 'bg-danger' : 'bg-primary'} px-2 py-1 fs-6">Load: ${row.load}</span>
+                    `;
+
+                    appendRowToTable(row);
+                }
+            })
+            .catch(err => console.error("Telemetry error:", err));
+    }
+
+    function appendRowToTable(d) {
+        const tbody = document.getElementById("dataTableBody");
+        if (tbody.children.length === 1 && tbody.children[0].cells.length === 1) {
+            tbody.innerHTML = "";
+        }
+
+        const badgeClass = d.safety_status === 'CRITICAL' ? 'bg-danger' : 
+                           d.safety_status === 'WARNING' ? 'bg-warning text-dark' : 'bg-success';
+
+        const predDisplay = typeof d.predicted_temperature === 'number' 
+            ? `<strong>${d.predicted_temperature} °C</strong>` 
+            : `<span class="text-muted-custom" style="font-size:0.8rem;">${d.predicted_temperature}</span>`;
+
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+            <td><strong>${d.s_no}</strong></td>
+            <td class="text-muted-custom">${d.timestamp.split(' ')[1]}</td>
+            <td class="fw-bold text-neon-blue">${d.batterytemperature} °C</td>
+            <td class="text-neon-red">${predDisplay}</td>
+            <td class="text-neon-purple">${d.roomtemperature} °C</td>
+            <td class="text-neon-green">${d.voltage} V</td>
+            <td class="text-neon-orange">${d.current} A</td>
+            <td class="text-muted-custom">${d.mq2} / ${d.humidity}%</td>
+            <td>
+                <span class="badge ${badgeClass}">${d.safety_status}</span>
+                <div class="text-muted-custom mt-1" style="font-size:0.75rem; max-width: 170px; margin: 0 auto; line-height: 1.1;">
+                    ${d.safety_reason}
+                </div>
+            </td>
+            <td>
+                <div style="font-size: 0.75rem;">
+                    <span class="badge ${d.light === 'ON' ? 'bg-success' : 'bg-secondary'}">L:${d.light}</span>
+                    <span class="badge ${d.motor === 'ON' ? 'bg-success' : 'bg-secondary'}">M:${d.motor}</span>
+                    <span class="badge ${d.load === 'HIGH' ? 'bg-danger' : 'bg-primary'}">${d.load}</span>
+                </div>
+            </td>
+        `;
+        tbody.prepend(tr);
+    }
+
+    function deleteAllData() {
+        if (!confirm("Are you sure you want to delete all recorded data? Serial numbers and AI buffer will restart from 1.")) {
+            return;
+        }
+
+        fetch('/api/delete_all_data', { method: 'POST' })
+            .then(res => res.json())
+            .then(res => {
+                if (res.status === 'success') {
+                    document.getElementById("dataTableBody").innerHTML = `
+                        <tr>
+                            <td colspan="10" class="text-muted-custom py-5">No data logged yet. Click <strong class="text-neon-green">Start Collection</strong> to begin.</td>
+                        </tr>
+                    `;
+                    document.getElementById("notificationContainer").innerHTML = "";
+                    document.getElementById("liveBattTemp").innerText = "-- °C";
+                    document.getElementById("liveRoomTemp").innerText = "-- °C";
+                    document.getElementById("liveMQ2").innerText = "--";
+                    document.getElementById("liveHumid").innerText = "-- %";
+                    document.getElementById("livePredTemp").innerText = "--";
+                    document.getElementById("liveVolt").innerText = "-- V";
+                    document.getElementById("liveCurr").innerText = "-- A";
+                    document.getElementById("liveSoc").innerText = "-- %";
+                    document.getElementById("liveSafety").innerText = "--";
+                    document.getElementById("liveSafetyReason").innerText = "--";
+                    document.getElementById("liveSafetyReason").className = "small mt-1 text-muted-custom fw-semibold";
+                    document.getElementById("liveControls").innerText = "--";
+                }
+            })
+            .catch(err => console.error("Error clearing data:", err));
+    }
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
